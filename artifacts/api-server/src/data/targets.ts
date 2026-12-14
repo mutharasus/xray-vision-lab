@@ -655,6 +655,127 @@ export const COSMIC_TARGETS: CosmicTarget[] = [
         "PSR B1509-58 spins almost 7 times every second, generating a massive magnetic field that lights up a 150-light-year X-ray cloud!",
     },
   },
+  {
+    slug: "christmas-tree",
+    name: "Christmas Tree Cluster",
+    subtitle: "NGC 2264 · Sparkling Star Nursery",
+    category: "Star Cluster",
+    distanceLightYears: "2,500 light-years",
+    constellation: "Monoceros",
+    difficulty: "Beginner",
+    summary:
+      "A festive cluster of baby stars only 1 to 5 million years old, rotated and color-mapped from real NASA Chandra X-ray, optical, and infrared data so it glows like a cosmic Christmas tree.",
+    scienceStory:
+      "NGC 2264 is a stellar nursery inside our Milky Way where hundreds of young stars are still forming. Astronomers combined three kinds of light: infrared reveals foreground and background stars, optical light traces billowing green gas clouds like pine needles, and NASA's Chandra X-ray Observatory catches volatile baby stars sparkling like blue and white holiday lights.",
+    nasaCredit:
+      "X-ray: NASA/CXC/SAO; Optical: T.A. Rector (NRAO/AUI/NSF & NOIRLab/NSF/AURA) & B.A. Wolpa (NOIRLab/NSF/AURA); Infrared: NASA/NSF/IPAC/CalTech/Univ. of Massachusetts; Image Processing: NASA/CXC/SAO/L. Frattare & J. Major",
+    nasaImageUrl: "data/christmas-tree/nasa.jpg",
+    bands: {
+      low: {
+        label: "Infrared (2MASS)",
+        energyRange: "1.2–2.2 μm",
+        imageUrl: "data/christmas-tree/low.png",
+        defaultColor: "#f59e0b",
+        defaultBlack: 8,
+        defaultGamma: 1.15,
+        defaultWhite: 235,
+        meaning: "Foreground and background stars peeking through dusty space in infrared light.",
+      },
+      medium: {
+        label: "Optical (WIYN)",
+        energyRange: "Visible Light",
+        imageUrl: "data/christmas-tree/med.png",
+        defaultColor: "#22c55e",
+        defaultBlack: 4,
+        defaultGamma: 1.45,
+        defaultWhite: 215,
+        meaning: "Glowing hydrogen gas clouds that form the emerald 'pine needles' of the tree.",
+      },
+      high: {
+        label: "X-Ray (Chandra)",
+        energyRange: "0.5–7.0 keV",
+        imageUrl: "data/christmas-tree/high.png",
+        defaultColor: "#38bdf8",
+        defaultBlack: 2,
+        defaultGamma: 1.85,
+        defaultWhite: 195,
+        meaning: "Volatile baby stars only 1–5 million years old flaring brightly in high-energy X-rays.",
+      },
+    },
+    hotspots: [
+      {
+        id: "tree-crown",
+        x: 46,
+        y: 26,
+        title: "Tree-Top Star Nursery",
+        energyType: "X-Ray & Optical",
+        description:
+          "A dense cluster of newborn stars near the crown of the tree blasting X-rays and sculpting the surrounding gas.",
+      },
+      {
+        id: "tree-ornaments",
+        x: 38,
+        y: 39,
+        title: "Sparkling X-Ray Lights",
+        energyType: "Chandra X-Ray (Blue)",
+        description:
+          "Young stars undergo huge magnetic flares that make them twinkle in X-ray light — like cosmic holiday ornaments!",
+      },
+      {
+        id: "tree-needles",
+        x: 52,
+        y: 58,
+        title: "Emerald Pine-Needle Gas",
+        energyType: "Optical Light (Green)",
+        description:
+          "Vast clouds of interstellar gas heated by bright cluster stars give NGC 2264 its unmistakable evergreen silhouette.",
+      },
+    ],
+    missionSteps: [
+      {
+        stepNumber: 1,
+        title: "Reveal All 3 Telescope Layers",
+        tip: "Right now you only see the raw Infrared starfield. Switch on the Optical (Middle) and Chandra X-Ray (High) bands to bring out the tree and its sparkling stars!",
+        targetAction: "Turn on Optical & X-Ray bands",
+      },
+      {
+        stepNumber: 2,
+        title: "Brighten the Tree & Stars",
+        tip: "Select the Optical and X-Ray bands and raise Gamma so the pine-needle gas and faint young X-ray stars pop out of the dark sky.",
+        targetAction: "Adjust Levels",
+      },
+      {
+        stepNumber: 3,
+        title: "Soften the Nebula Glow",
+        tip: "Add gentle Smoothing (0.5–1.5) to give the gas clouds a soft glow while keeping the X-ray stars crisp.",
+        targetAction: "Adjust Smoothing",
+      },
+      {
+        stepNumber: 4,
+        title: "Light Up the Christmas Tree",
+        tip: "Turn on False Color! Watch the Optical gas turn emerald green and the Chandra X-ray stars sparkle icy blue.",
+        targetAction: "Apply False Color",
+      },
+      {
+        stepNumber: 5,
+        title: "Compare with NASA & Save",
+        tip: "Slide the Compare view against NASA's official NGC 2264 composite, pass the quick quiz, and save your cosmic tree!",
+        targetAction: "Compare & Save",
+      },
+    ],
+    quizQuestion: {
+      prompt: "In NASA's Christmas Tree Cluster (NGC 2264) image, what do the sparkling blue and white Chandra X-ray lights represent?",
+      options: [
+        "Icy comets orbiting our Sun",
+        "Young, energetic baby stars flaring with X-rays",
+        "Distant spiral galaxies behind the Milky Way",
+        "Satellites passing in front of the telescope",
+      ],
+      correctIndex: 1,
+      explanation:
+        "Those sparkling blue and white lights are young stars (only 1 to 5 million years old) with powerful magnetic flares detected by NASA's Chandra X-ray Observatory!",
+    },
+  },
 ];
 
 export function findTargetBySlug(slug: string): CosmicTarget | undefined {

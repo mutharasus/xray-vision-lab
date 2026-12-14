@@ -87,9 +87,9 @@ export default function Home() {
           </div>
         ) : (
           <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
-            {(targets.data ?? Array.from({ length: 5 }, () => null)).map((t, i) => {
+            {(targets.data ?? Array.from({ length: 6 }, () => null)).map((t, i) => {
               const big = i === 0;
-              const span = big ? "lg:col-span-3 lg:row-span-2" : i < 3 ? "lg:col-span-3" : "lg:col-span-3";
+              const span = big ? "lg:col-span-3 lg:row-span-2" : i < 3 ? "lg:col-span-3" : "lg:col-span-2";
               if (!t) return <div key={i} className={`h-72 animate-pulse rounded-2xl bg-secondary/60 ${span}`} />;
               const done = s?.completedTargetSlugs.includes(t.slug);
               return (

@@ -15,7 +15,7 @@ Adapted from the Science Buddies project [*"X-Ray Vision: Seeing Into Space"*](h
 
 ## Cosmic Targets Included
 
-All 15 X-ray energy band files (Low, Medium, High) are real NASA Chandra observations converted from FITS to 512x512 grayscale PNGs alongside the official NASA reference images:
+All cosmic targets use real NASA Chandra X-ray Observatory observations (3-band X-ray FITS or multiwavelength Infrared + Optical + X-ray layers) converted to 512x512 grayscale PNGs alongside the official NASA reference images:
 
 | Target | Category | Distance | Official Credit |
 | --- | --- | --- | --- |
@@ -24,6 +24,7 @@ All 15 X-ray energy band files (Low, Medium, High) are real NASA Chandra observa
 | **Centaurus A** | Active Galaxy | 12 million light-years | `NASA/CXC/CfA/R.Kraft et al.` |
 | **Tarantula Nebula** | Giant Star Nursery | 160,000 light-years | `NASA/CXC/PSU/L.Townsley et al.` |
 | **Cosmic Hand (MSH 15-52)** | Pulsar Wind Nebula | 17,000 light-years | `NASA/CXC/SAO/P.Slane et al.` |
+| **Christmas Tree Cluster (NGC 2264)** | Star Cluster | 2,500 light-years | `X-ray: NASA/CXC/SAO; Optical: T.A. Rector & B.A. Wolpa (NOIRLab/NSF/AURA); Infrared: 2MASS/IPAC/CalTech/UMass` |
 
 ## Running Locally
 
