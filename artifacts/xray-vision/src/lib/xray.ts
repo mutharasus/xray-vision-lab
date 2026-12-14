@@ -205,3 +205,23 @@ export function markTargetCompleted(slug: string): string[] {
   try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(next)); } catch { /* ignore */ }
   return next;
 }
+
+const MY_CREATIONS_KEY = "xrv-my-creations";
+export function getMyCreationsCount(): number {
+  try { return Math.max(0, Number(localStorage.getItem(MY_CREATIONS_KEY) ?? "0") || 0); } catch { return 0; }
+}
+export function incrementMyCreations(): number {
+  const next = getMyCreationsCount() + 1;
+  try { localStorage.setItem(MY_CREATIONS_KEY, String(next)); } catch { /* ignore */ }
+  return next;
+}
+
+const MY_STARS_KEY = "xrv-my-stars";
+export function getMyStarsGiven(): number {
+  try { return Math.max(0, Number(localStorage.getItem(MY_STARS_KEY) ?? "0") || 0); } catch { return 0; }
+}
+export function incrementMyStarsGiven(): number {
+  const next = getMyStarsGiven() + 1;
+  try { localStorage.setItem(MY_STARS_KEY, String(next)); } catch { /* ignore */ }
+  return next;
+}

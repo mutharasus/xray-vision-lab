@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { CreationCanvas } from "@/components/creation-canvas";
-import { BAND_KEYS } from "@/lib/xray";
+import { BAND_KEYS, incrementMyStarsGiven } from "@/lib/xray";
 
 export default function Gallery() {
   const [filter, setFilter] = useState<string>("");
@@ -92,7 +92,7 @@ export default function Gallery() {
                   <button
                     data-testid={`button-like-${c.id}`}
                     disabled={like.isPending}
-                    onClick={() => { setBurst(c.id); setTimeout(() => setBurst(null), 600); like.mutate({ id: c.id }, { onSuccess: refresh }); }}
+                    onClick={() => { setBurst(c.id); setTimeout(() => setBurst(null), 600); like.mutate({ id: c.id }, { onSuccess: () => { incrementMyStarsGiven(); refresh(); } }); }}
                     className="relative flex items-center gap-1.5 rounded-full border border-primary/40 px-4 py-2 text-sm font-bold text-primary transition-colors hover:bg-primary/10"
                   >
                     {burst === c.id && <span className="pulse-ring absolute left-3 h-5 w-5 rounded-full border-2 border-primary" />}

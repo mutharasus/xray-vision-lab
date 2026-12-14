@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useToast } from "@/hooks/use-toast";
 import {
   BAND_KEYS, BAND_NAMES, PALETTES, assetUrl, defaultSettings, rawSettings, detectPalette, histogram, loadBands, renderToCanvas,
-  getExplorerName, setExplorerName, markTargetCompleted, type BandData, type BandKey,
+  getExplorerName, setExplorerName, markTargetCompleted, incrementMyCreations, type BandData, type BandKey,
 } from "@/lib/xray";
 
 type Mode = "workbench" | "mission" | "compare";
@@ -533,7 +533,7 @@ function SaveDialog({ open, onOpenChange, target, settings, palette, onSaved }: 
     if (!valid) return;
     setExplorerName(explorer.trim());
     create.mutate({ data: { targetSlug: target.slug, title: title.trim(), explorerName: explorer.trim(), hypothesis: hypothesis.trim() || null, observations: observations.trim() || null, paletteName: paletteName.trim(), settings } }, {
-      onSuccess: (c) => { onSaved(); onOpenChange(false); setTitle(""); setHypothesis(""); setObservations(""); toast({ title: "Saved to the gallery", description: `"${c.title}" is now on display.` }); },
+      onSuccess: (c) => { incrementMyCreations(); onSaved(); onOpenChange(false); setTitle(""); setHypothesis(""); setObservations(""); toast({ title: "Saved to the gallery", description: `"${c.title}" is now on display.` }); },
       onError: () => toast({ title: "Save failed", description: "Check your connection and try again.", variant: "destructive" }),
     });
   };

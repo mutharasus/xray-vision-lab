@@ -1,24 +1,34 @@
 import { Link } from "wouter";
 import { useGetLabStats, useListTargets, getGetLabStatsQueryKey, getListTargetsQueryKey } from "@workspace/api-client-react";
-import { ArrowUpRight, Award, CheckCircle2, Lock, RefreshCw } from "lucide-react";
-import { assetUrl, getCompletedTargets } from "@/lib/xray";
+import { ArrowUpRight, Award, CheckCircle2, Info, Lock, RefreshCw } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { assetUrl, getCompletedTargets, getMyCreationsCount, getMyStarsGiven } from "@/lib/xray";
 
-const BADGE_SLOTS = ["First Light", "Supernova Sleuth", "Chandra Explorer", "Master Astro-Imager", "Star Gazer Favorite", "Full Survey"];
+const BADGE_INFO: Array<{ name: string; description: string }> = [
+  { name: "First Light", description: "Save your first custom X-ray image to the Explorer Gallery." },
+  { name: "Star Gazer", description: "Give at least 3 stars to creations in the Explorer Gallery." },
+  { name: "Supernova Sleuth", description: "Complete the Cassiopeia A guided mission and discovery quiz." },
+  { name: "Chandra Explorer", description: "Complete at least 3 different guided missions." },
+  { name: "Master Astro-Imager", description: "Complete all 6 cosmic guided missions." },
+  { name: "Full Survey", description: "Complete all 6 missions and save at least one creation to the Gallery." },
+];
 
 export default function Home() {
   const targets = useListTargets({ query: { queryKey: getListTargetsQueryKey() } });
   const stats = useGetLabStats({ query: { queryKey: getGetLabStatsQueryKey() } });
   const s = stats.data;
   const completedSlugs = getCompletedTargets();
+  const myCreations = getMyCreationsCount();
+  const myStars = getMyStarsGiven();
   const targetCount = targets.data?.length ?? s?.targetsCount ?? 6;
-  const earned = [
-    ...((s?.totalCreations ?? 0) >= 1 ? ["First Light"] : []),
+  const earned = new Set<string>([
+    ...(myCreations >= 1 ? ["First Light"] : []),
+    ...(myStars >= 3 ? ["Star Gazer"] : []),
     ...(completedSlugs.includes("cas-a") ? ["Supernova Sleuth"] : []),
     ...(completedSlugs.length >= 3 ? ["Chandra Explorer"] : []),
     ...(completedSlugs.length >= targetCount ? ["Master Astro-Imager"] : []),
-    ...((s?.totalLikes ?? 0) >= 5 ? ["Star Gazer Favorite"] : []),
-  ];
-  const badges = Array.from(new Set([...earned, ...BADGE_SLOTS])).slice(0, Math.max(6, earned.length));
+    ...(completedSlugs.length >= targetCount && myCreations >= 1 ? ["Full Survey"] : []),
+  ]);
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 pb-20 md:px-8">
@@ -52,27 +62,63 @@ export default function Home() {
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {[
-              ["Images made", s?.totalCreations],
-              ["Stars given", s?.totalLikes],
-              ["Missions done", `${completedSlugs.length}/${targetCount}`],
-              ["Top palette", s?.topPalette],
-            ].map(([label, val]) => (
-              <div key={label as string} className="rounded-xl bg-secondary/60 p-3">
-                <p className="tick-label">{label}</p>
-                {stats.isLoading ? <div className="mt-2 h-7 w-16 animate-pulse rounded bg-muted" /> : (
-                  <p data-testid={`text-stat-${String(label).toLowerCase().replace(/\s+/g, "-")}`} className="mt-1 truncate font-display text-2xl font-bold">{val ?? "--"}</p>
-                )}
-              </div>
+              {
+                label: "Your images",
+                val: myCreations,
+                tip: "Custom X-ray images you have saved to the Gallery from this device.",
+              },
+              {
+                label: "Stars given",
+                val: myStars,
+                tip: "Stars (likes) you have given to cosmic creations in the Explorer Gallery.",
+              },
+              {
+                label: "Missions done",
+                val: `${completedSlugs.length}/${targetCount}`,
+                tip: "Guided missions and discovery quizzes you have completed across all 6 cosmic targets.",
+              },
+              {
+                label: "Top palette",
+                val: s?.topPalette ?? "NASA Classic",
+                tip: "The most popular false-color palette across all community Gallery creations.",
+              },
+            ].map(({ label, val, tip }) => (
+              <Tooltip key={label} delayDuration={150}>
+                <TooltipTrigger asChild>
+                  <div tabIndex={0} className="cursor-help rounded-xl bg-secondary/60 p-3 transition-colors hover:bg-secondary/80 focus:outline-none focus:ring-1 focus:ring-primary/60">
+                    <p className="tick-label flex items-center justify-between gap-1">
+                      <span>{label}</span>
+                      <Info className="h-3 w-3 shrink-0 opacity-60" />
+                    </p>
+                    <p data-testid={`text-stat-${label.toLowerCase().replace(/\s+/g, "-")}`} className="mt-1 truncate font-display text-2xl font-bold">{val}</p>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="max-w-[230px] border border-border bg-popover text-popover-foreground shadow-xl">
+                  {tip}
+                </TooltipContent>
+              </Tooltip>
             ))}
           </div>
-          <p className="tick-label mt-5">Badges</p>
+          <p className="tick-label mt-5">Badges <span className="font-normal opacity-60">· hover to see how to unlock</span></p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {badges.map((b) => {
-              const on = earned.includes(b);
+            {BADGE_INFO.map(({ name: b, description }) => {
+              const on = earned.has(b);
               return (
-                <span key={b} data-testid={`badge-${b}`} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${on ? "border-primary/60 bg-primary/15 text-primary" : "border-border text-muted-foreground/60"}`}>
-                  {on ? <Award className="h-3.5 w-3.5" /> : <Lock className="h-3 w-3" />} {b}
-                </span>
+                <Tooltip key={b} delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <span
+                      tabIndex={0}
+                      data-testid={`badge-${b}`}
+                      className={`inline-flex cursor-help items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-primary/60 ${on ? "border-primary/60 bg-primary/15 text-primary" : "border-border text-muted-foreground/60 hover:border-border/80 hover:text-muted-foreground"}`}
+                    >
+                      {on ? <Award className="h-3.5 w-3.5" /> : <Lock className="h-3 w-3" />} {b}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-[230px] border border-border bg-popover text-popover-foreground shadow-xl">
+                    <p className="font-semibold text-foreground">{b} {on ? "· Unlocked" : "· Locked"}</p>
+                    <p className="mt-0.5 text-muted-foreground">{description}</p>
+                  </TooltipContent>
+                </Tooltip>
               );
             })}
           </div>
