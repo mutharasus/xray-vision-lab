@@ -1,0 +1,555 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: X-Ray Vision Lab API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: targets
+    description: NASA Chandra X-ray cosmic targets
+  - name: creations
+    description: Saved kid-created false-color X-ray images and lab notebook entries
+  - name: stats
+    description: Explorer progress and lab summary statistics
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /targets:
+    get:
+      operationId: listTargets
+      tags: [targets]
+      summary: List all NASA Chandra X-ray cosmic targets
+      responses:
+        "200":
+          description: List of cosmic targets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CosmicTarget"
+
+  /targets/{slug}:
+    get:
+      operationId: getTarget
+      tags: [targets]
+      summary: Get a single cosmic target by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cosmic target details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CosmicTarget"
+        "404":
+          description: Target not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /creations:
+    get:
+      operationId: listCreations
+      tags: [creations]
+      summary: List saved false-color creations and lab notebook entries
+      parameters:
+        - name: targetSlug
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of saved creations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Creation"
+    post:
+      operationId: createCreation
+      tags: [creations]
+      summary: Save a new false-color creation and lab notebook entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreationInput"
+      responses:
+        "201":
+          description: Creation saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Creation"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /creations/{id}:
+    get:
+      operationId: getCreation
+      tags: [creations]
+      summary: Get a saved creation by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Saved creation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Creation"
+        "404":
+          description: Creation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCreation
+      tags: [creations]
+      summary: Delete a saved creation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Creation deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+        "404":
+          description: Creation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /creations/{id}/like:
+    post:
+      operationId: likeCreation
+      tags: [creations]
+      summary: Give a star/like to a saved creation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated creation with incremented likes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Creation"
+        "404":
+          description: Creation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats:
+    get:
+      operationId: getLabStats
+      tags: [stats]
+      summary: Get explorer progress, badges, and lab summary statistics
+      responses:
+        "200":
+          description: Lab summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabStats"
+
+  /progress/complete:
+    post:
+      operationId: recordMissionCompletion
+      tags: [stats]
+      summary: Record completion of a cosmic target mission or quiz
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MissionCompletionInput"
+      responses:
+        "200":
+          description: Updated lab stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DeleteResponse:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+        id:
+          type: integer
+      required:
+        - deleted
+        - id
+
+    BandMeta:
+      type: object
+      required:
+        - label
+        - energyRange
+        - imageUrl
+        - defaultColor
+        - defaultBlack
+        - defaultGamma
+        - defaultWhite
+        - meaning
+      properties:
+        label:
+          type: string
+        energyRange:
+          type: string
+        imageUrl:
+          type: string
+        defaultColor:
+          type: string
+        defaultBlack:
+          type: number
+        defaultGamma:
+          type: number
+        defaultWhite:
+          type: number
+        meaning:
+          type: string
+
+    TargetHotspot:
+      type: object
+      required:
+        - id
+        - x
+        - y
+        - title
+        - energyType
+        - description
+      properties:
+        id:
+          type: string
+        x:
+          type: number
+        y:
+          type: number
+        title:
+          type: string
+        energyType:
+          type: string
+        description:
+          type: string
+
+    MissionStep:
+      type: object
+      required:
+        - stepNumber
+        - title
+        - tip
+        - targetAction
+      properties:
+        stepNumber:
+          type: integer
+        title:
+          type: string
+        tip:
+          type: string
+        targetAction:
+          type: string
+
+    QuizQuestion:
+      type: object
+      required:
+        - prompt
+        - options
+        - correctIndex
+        - explanation
+      properties:
+        prompt:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctIndex:
+          type: integer
+        explanation:
+          type: string
+
+    CosmicTarget:
+      type: object
+      required:
+        - slug
+        - name
+        - subtitle
+        - category
+        - distanceLightYears
+        - constellation
+        - difficulty
+        - summary
+        - scienceStory
+        - nasaCredit
+        - nasaImageUrl
+        - bands
+        - hotspots
+        - missionSteps
+        - quizQuestion
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        subtitle:
+          type: string
+        category:
+          type: string
+        distanceLightYears:
+          type: string
+        constellation:
+          type: string
+        difficulty:
+          type: string
+        summary:
+          type: string
+        scienceStory:
+          type: string
+        nasaCredit:
+          type: string
+        nasaImageUrl:
+          type: string
+        bands:
+          type: object
+          required: [low, medium, high]
+          properties:
+            low:
+              $ref: "#/components/schemas/BandMeta"
+            medium:
+              $ref: "#/components/schemas/BandMeta"
+            high:
+              $ref: "#/components/schemas/BandMeta"
+        hotspots:
+          type: array
+          items:
+            $ref: "#/components/schemas/TargetHotspot"
+        missionSteps:
+          type: array
+          items:
+            $ref: "#/components/schemas/MissionStep"
+        quizQuestion:
+          $ref: "#/components/schemas/QuizQuestion"
+
+    BandSettings:
+      type: object
+      required:
+        - visible
+        - color
+        - blackPoint
+        - gamma
+        - whitePoint
+        - opacity
+      properties:
+        visible:
+          type: boolean
+        color:
+          type: string
+        blackPoint:
+          type: number
+        gamma:
+          type: number
+        whitePoint:
+          type: number
+        opacity:
+          type: number
+
+    LabSettings:
+      type: object
+      required:
+        - low
+        - medium
+        - high
+        - smoothing
+        - blendMode
+        - colorizeEnabled
+      properties:
+        low:
+          $ref: "#/components/schemas/BandSettings"
+        medium:
+          $ref: "#/components/schemas/BandSettings"
+        high:
+          $ref: "#/components/schemas/BandSettings"
+        smoothing:
+          type: number
+        blendMode:
+          type: string
+        colorizeEnabled:
+          type: boolean
+
+    Creation:
+      type: object
+      required:
+        - id
+        - targetSlug
+        - targetName
+        - title
+        - explorerName
+        - paletteName
+        - settings
+        - likes
+        - createdAt
+      properties:
+        id:
+          type: integer
+        targetSlug:
+          type: string
+        targetName:
+          type: string
+        title:
+          type: string
+        explorerName:
+          type: string
+        hypothesis:
+          type: ["string", "null"]
+        observations:
+          type: ["string", "null"]
+        paletteName:
+          type: string
+        settings:
+          $ref: "#/components/schemas/LabSettings"
+        likes:
+          type: integer
+        createdAt:
+          type: string
+
+    CreationInput:
+      type: object
+      required:
+        - targetSlug
+        - title
+        - explorerName
+        - paletteName
+        - settings
+      properties:
+        targetSlug:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        explorerName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        hypothesis:
+          type: ["string", "null"]
+        observations:
+          type: ["string", "null"]
+        paletteName:
+          type: string
+          minLength: 1
+        settings:
+          $ref: "#/components/schemas/LabSettings"
+
+    MissionCompletionInput:
+      type: object
+      required:
+        - targetSlug
+        - explorerName
+        - quizPassed
+      properties:
+        targetSlug:
+          type: string
+          minLength: 1
+        explorerName:
+          type: string
+          minLength: 1
+        quizPassed:
+          type: boolean
+
+    LabStats:
+      type: object
+      required:
+        - totalCreations
+        - totalLikes
+        - targetsCount
+        - completedTargetSlugs
+        - topPalette
+        - badgesEarned
+      properties:
+        totalCreations:
+          type: integer
+        totalLikes:
+          type: integer
+        targetsCount:
+          type: integer
+        completedTargetSlugs:
+          type: array
+          items:
+            type: string
+        topPalette:
+          type: string
+        badgesEarned:
+          type: array
+          items:
+            type: string

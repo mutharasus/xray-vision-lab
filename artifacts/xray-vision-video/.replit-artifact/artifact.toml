@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/xray-vision-video/"
+title = "X-Ray Vision Lab Video"
+description = "An animated promotional video introducing X-Ray Vision Lab, showing how kids transform raw dark NASA Chandra X-ray data from five cosmic targets into glowing false-color space images right in the browser."
+version = "1.0.0"
+id = "artifacts/xray-vision-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/xray-vision-video/" ]
+localPort = 23210
+
+[services.development]
+run = "pnpm --filter @workspace/xray-vision-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/xray-vision-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/xray-vision-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23210"
+BASE_PATH = "/xray-vision-video/"

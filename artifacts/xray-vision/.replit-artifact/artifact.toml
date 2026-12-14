@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "X-Ray Vision Lab"
+description = "An interactive astronomy lab where kids explore real NASA Chandra X-ray Observatory data, adjust levels and smoothing, false-color low/medium/high energy X-ray bands, compare with official NASA images, learn about the electromagnetic spectrum, and save their creations and lab notebook observations."
+version = "1.0.0"
+id = "artifacts/xray-vision"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20372
+
+[services.development]
+run = "pnpm --filter @workspace/xray-vision run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/xray-vision", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/xray-vision/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20372"
+BASE_PATH = "/"
