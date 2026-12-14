@@ -75,7 +75,7 @@ export default function Home() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="tick-label">Choose a target</p>
-            <h2 className="mt-2 font-display text-4xl font-bold">Five real objects. Five sets of photons.</h2>
+            <h2 className="mt-2 font-display text-4xl font-bold">Six real objects. Six sets of photons.</h2>
           </div>
           <p className="max-w-sm text-sm text-muted-foreground">Each target ships as three grayscale energy bands straight from the Chandra archive.</p>
         </div>
