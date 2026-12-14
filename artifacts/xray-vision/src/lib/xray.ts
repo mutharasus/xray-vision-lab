@@ -188,3 +188,20 @@ export function getExplorerName(): string {
 export function setExplorerName(n: string) {
   try { localStorage.setItem(EXPLORER_KEY, n); } catch { /* ignore */ }
 }
+
+const COMPLETED_KEY = "xrv-completed-targets";
+export function getCompletedTargets(): string[] {
+  try {
+    const raw = localStorage.getItem(COMPLETED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+export function markTargetCompleted(slug: string): string[] {
+  const next = Array.from(new Set([...getCompletedTargets(), slug]));
+  try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+  return next;
+}

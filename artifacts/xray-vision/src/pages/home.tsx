@@ -1,15 +1,23 @@
 import { Link } from "wouter";
 import { useGetLabStats, useListTargets, getGetLabStatsQueryKey, getListTargetsQueryKey } from "@workspace/api-client-react";
 import { ArrowUpRight, Award, CheckCircle2, Lock, RefreshCw } from "lucide-react";
-import { assetUrl } from "@/lib/xray";
+import { assetUrl, getCompletedTargets } from "@/lib/xray";
 
-const BADGE_SLOTS = ["First Light", "Level Master", "Color Wizard", "Mission Ace", "Star Collector", "Full Survey"];
+const BADGE_SLOTS = ["First Light", "Supernova Sleuth", "Chandra Explorer", "Master Astro-Imager", "Star Gazer Favorite", "Full Survey"];
 
 export default function Home() {
   const targets = useListTargets({ query: { queryKey: getListTargetsQueryKey() } });
   const stats = useGetLabStats({ query: { queryKey: getGetLabStatsQueryKey() } });
   const s = stats.data;
-  const earned = s?.badgesEarned ?? [];
+  const completedSlugs = getCompletedTargets();
+  const targetCount = targets.data?.length ?? s?.targetsCount ?? 6;
+  const earned = [
+    ...((s?.totalCreations ?? 0) >= 1 ? ["First Light"] : []),
+    ...(completedSlugs.includes("cas-a") ? ["Supernova Sleuth"] : []),
+    ...(completedSlugs.length >= 3 ? ["Chandra Explorer"] : []),
+    ...(completedSlugs.length >= targetCount ? ["Master Astro-Imager"] : []),
+    ...((s?.totalLikes ?? 0) >= 5 ? ["Star Gazer Favorite"] : []),
+  ];
   const badges = Array.from(new Set([...earned, ...BADGE_SLOTS])).slice(0, Math.max(6, earned.length));
 
   return (
@@ -46,7 +54,7 @@ export default function Home() {
             {[
               ["Images made", s?.totalCreations],
               ["Stars given", s?.totalLikes],
-              ["Missions done", s ? `${s.completedTargetSlugs.length}/${s.targetsCount}` : undefined],
+              ["Missions done", `${completedSlugs.length}/${targetCount}`],
               ["Top palette", s?.topPalette],
             ].map(([label, val]) => (
               <div key={label as string} className="rounded-xl bg-secondary/60 p-3">
@@ -91,7 +99,7 @@ export default function Home() {
               const big = i === 0;
               const span = big ? "lg:col-span-3 lg:row-span-2" : i < 3 ? "lg:col-span-3" : "lg:col-span-2";
               if (!t) return <div key={i} className={`h-72 animate-pulse rounded-2xl bg-secondary/60 ${span}`} />;
-              const done = s?.completedTargetSlugs.includes(t.slug);
+              const done = completedSlugs.includes(t.slug);
               return (
                 <Link
                   key={t.slug}

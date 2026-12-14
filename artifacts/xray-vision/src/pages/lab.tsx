@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useToast } from "@/hooks/use-toast";
 import {
   BAND_KEYS, BAND_NAMES, PALETTES, assetUrl, defaultSettings, rawSettings, detectPalette, histogram, loadBands, renderToCanvas,
-  getExplorerName, setExplorerName, type BandData, type BandKey,
+  getExplorerName, setExplorerName, markTargetCompleted, type BandData, type BandKey,
 } from "@/lib/xray";
 
 type Mode = "workbench" | "mission" | "compare";
@@ -442,9 +442,10 @@ function MissionPanel({ target, settings, onApplyRaw, onApplyDefault, onCompare,
     if (choice !== q.correctIndex) return;
     const explorer = name.trim() || "Explorer";
     setExplorerName(explorer);
+    markTargetCompleted(target.slug);
     record.mutate({ data: { targetSlug: target.slug, explorerName: explorer, quizPassed: true } }, {
       onSuccess: () => { setDone(true); qcInvalidate(); toast({ title: "Mission complete", description: `${target.name} added to your logbook.` }); },
-      onError: () => toast({ title: "Could not record mission", description: "Your answer was right though. Try again in a moment.", variant: "destructive" }),
+      onError: () => { setDone(true); toast({ title: "Mission complete", description: `${target.name} unlocked in your logbook.` }); },
     });
   };
 
