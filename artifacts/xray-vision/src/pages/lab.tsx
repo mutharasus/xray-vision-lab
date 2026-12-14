@@ -182,9 +182,9 @@ function Workbench({ target, remixSettings, remixTitle, allTargets }: { target: 
         </div>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
         {/* stage */}
-        <div className="panel relative overflow-hidden p-3 md:p-4">
+        <div className="panel relative overflow-hidden p-3 md:p-4 lg:sticky lg:top-20">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-2 rounded-full bg-background/70 px-3 py-1 font-mono text-[11px]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> LIVE / {palette}</span>
             {isCompare && (
@@ -200,7 +200,7 @@ function Workbench({ target, remixSettings, remixTitle, allTargets }: { target: 
             </div>
           </div>
 
-          <div className={isCompare && compareView === "side" ? "grid gap-3 sm:grid-cols-2" : "relative mx-auto max-h-[74dvh]"} style={!(isCompare && compareView === "side") ? { aspectRatio: aspect, maxWidth: `calc(74dvh * ${data ? data.w / data.h : 1})` } : undefined}>
+          <div className={isCompare && compareView === "side" ? "grid gap-3 sm:grid-cols-2" : "relative mx-auto max-h-[70dvh] lg:max-h-[calc(100dvh-16rem)]"} style={!(isCompare && compareView === "side") ? { aspectRatio: aspect, maxWidth: `min(100%, calc((100dvh - 16rem) * ${data ? data.w / data.h : 1}))` } : undefined}>
             <div
               className={`${isCompare && compareView === "split" ? "absolute inset-0 z-10" : "relative"} overflow-hidden rounded-xl bg-[#020308]`}
               style={{ aspectRatio: aspect, clipPath: isCompare && compareView === "split" ? `inset(0 ${100 - split}% 0 0)` : undefined }}
@@ -268,7 +268,7 @@ function Workbench({ target, remixSettings, remixTitle, allTargets }: { target: 
         </div>
 
         {/* side panel */}
-        <aside className="space-y-4">
+        <aside className="space-y-4 lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto lg:pr-1.5">
           {mode === "mission" ? (
             <MissionPanel
               target={target}
